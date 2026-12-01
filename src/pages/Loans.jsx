@@ -16,6 +16,7 @@ const Loans = () => {
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [loanAmount, setLoanAmount] = useState("");
   const [numberOfInstallments, setNumberOfInstallments] = useState(3);
+  const [interestRate, setInterestRate] = useState(15);
   const [selectedShareholders, setSelectedShareholders] = useState([]);
 
   const [memberAmounts, setMemberAmounts] = useState([]); // Array of { memberId, name, amount }
@@ -141,6 +142,7 @@ const Loans = () => {
         groupId: selectedGroup,
         amount: Number(loanAmount),
         numberOfInstallments: Number(numberOfInstallments),
+        interestRate: Number(interestRate),
         shareholderContributions: selectedShareholders,
         memberAmounts: memberAmountsPayload,
         startDate: customStartDate
@@ -151,6 +153,7 @@ const Loans = () => {
       setSelectedGroup(null);
       setLoanAmount("");
       setNumberOfInstallments(3);
+      setInterestRate(15);
       setSelectedShareholders([]);
       setMemberAmounts([]);
       fetchLoans();
@@ -250,7 +253,10 @@ const Loans = () => {
                 .filter(l => filterStatus === 'all' || l.status === filterStatus)
                 .map((loan) => {
                   const amountPerInstallment =
-                    (loan.amount + loan.amount * 0.15 * loan.numberOfInstallments) /
+                    (loan.amount +
+                      loan.amount *
+                        ((loan.interestRate ?? 15) / 100) *
+                        loan.numberOfInstallments) /
                     loan.numberOfInstallments;
                   return (
                     <tr key={loan._id} className="hover:bg-gray-50 transition">
@@ -403,6 +409,19 @@ const Loans = () => {
                   </div>
                 </div>
 
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Interés mensual (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={interestRate}
+                    onChange={(e) => setInterestRate(e.target.value)}
+                    className="input-field w-full p-2 border border-gray-300 rounded-md"
+                    required
+                  />
+                </div>
+
                 {/* Cálculo de interés */}
                 {loanAmount && numberOfInstallments && (
                   <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-2 text-sm">
@@ -411,21 +430,21 @@ const Loans = () => {
                       <span className="font-medium">${Number(loanAmount).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Interés total (15% × {numberOfInstallments}):</span>
+                      <span className="text-gray-600">Interés total ({interestRate}% × {numberOfInstallments}):</span>
                       <span className="font-medium text-green-600">
-                        +${(Number(loanAmount) * 0.15 * Number(numberOfInstallments)).toLocaleString()}
+                        +${(Number(loanAmount) * (Number(interestRate) / 100) * Number(numberOfInstallments)).toLocaleString()}
                       </span>
                     </div>
                     <div className="flex justify-between pt-2 border-t border-gray-200 font-bold">
                       <span>Total a devolver:</span>
                       <span>
-                        ${(Number(loanAmount) * (1 + 0.15 * Number(numberOfInstallments))).toLocaleString()}
+                        ${(Number(loanAmount) * (1 + (Number(interestRate) / 100) * Number(numberOfInstallments))).toLocaleString()}
                       </span>
                     </div>
                     <div className="flex justify-between text-blue-600 font-medium">
                       <span>Valor cuota:</span>
                       <span>
-                        ${((Number(loanAmount) * (1 + 0.15 * Number(numberOfInstallments))) / Number(numberOfInstallments)).toLocaleString()}
+                        ${((Number(loanAmount) * (1 + (Number(interestRate) / 100) * Number(numberOfInstallments))) / Number(numberOfInstallments)).toLocaleString()}
                       </span>
                     </div>
                   </div>
